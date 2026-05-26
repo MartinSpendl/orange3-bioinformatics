@@ -120,12 +120,6 @@ def score_fold_change(a, b, axis=0, log=False):
     """
 
     scores = np.nanmean(a, axis=axis) / np.nanmean(b, axis=axis)
-
-    # TODO: Properly handle this warrning in widgets
-    # "Negative fold change scores were ignored. You should use another scoring method."
-    if np.any(scores < 0):
-        scores[scores < 0] = np.nan
-
     return np.log2(scores) if log else scores
 
 

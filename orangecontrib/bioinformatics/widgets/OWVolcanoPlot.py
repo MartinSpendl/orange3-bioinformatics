@@ -102,13 +102,11 @@ class OWVolcanoPlot(OWDataProjectionWidget):
 
             X1, X2 = X[:, I1], X[:, I2]
 
-            if np.any(X1 < 0.0) or np.any(X2 < 0):
-                self.Error.negative_values()
-                X1 = np.full_like(X1, np.nan)
-                X2 = np.full_like(X2, np.nan)
-
             with np.errstate(divide="ignore", invalid="ignore"):
-                fold = score_fold_change(X1, X2, axis=1, log=True)
+                if np.any(X1 < 0) or np.any(X2 < 0):
+                    fold = np.nanmean(X1, axis=1) - np.nanmean(X2, axis=1)
+                else:
+                    fold = score_fold_change(X1, X2, axis=1, log=True)
                 _, p_values = score_t_test(X1, X2, axis=1)
                 log_p_values = np.log10(p_values)
 
@@ -151,6 +149,9 @@ class OWVolcanoPlot(OWDataProjectionWidget):
 
     def check_data(self):
         self.clear_messages()
+        if self.data is None:
+            return
+
         use_attr_names = self.data.attributes.get(GENE_AS_ATTRIBUTE_NAME, None)
         gene_id_column = self.data.attributes.get(GENE_ID_COLUMN, None)
 
